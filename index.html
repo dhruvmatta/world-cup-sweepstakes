@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>All the Folk · World Cup 2026 Sweepstakes</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --bg2: #121a33;
+    --panel: #16203d;
+    --panel2: #1d2a4f;
+    --line: #2a3a63;
+    --text: #eaf0ff;
+    --muted: #9fb0d6;
+    --gold: #ffd24a;
+    --green: #2ec16b;
+    --green-dk: #1f9c52;
+    --accent: #4f8cff;
+    --danger: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1a294f 0%, var(--bg) 60%) fixed;
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 64px; }
+
+  header.app {
+    text-align: center;
+    padding: 18px 0 8px;
+  }
+  .brand {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.05;
+    background: linear-gradient(90deg, var(--gold), #fff 50%, var(--green));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle { color: var(--muted); margin-top: 6px; font-size: clamp(14px, 2vw, 18px); }
+  .badges { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .badge b { color: var(--gold); }
+
+  .card {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--bg2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  h2.section { margin: 0 0 14px; font-size: 20px; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+
+  /* Players setup */
+  .players-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="text"] {
+    width: 100%;
+    background: #0e1730;
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+  input[type="text"]:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+  /* Buttons */
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .06s ease, filter .15s ease;
+    color: #08111f;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(180deg, var(--green), var(--green-dk)); color: #04140a; }
+  .btn.gold { background: linear-gradient(180deg, #ffe07a, var(--gold)); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn.blue { background: linear-gradient(180deg, #74a8ff, var(--accent)); color: #04101f; }
+  .btn.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.lg { padding: 16px 28px; font-size: 18px; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* Team editor */
+  details.teams { margin-top: 18px; }
+  details.teams > summary {
+    cursor: pointer; color: var(--gold); font-weight: 700; padding: 8px 0; user-select: none;
+  }
+  .team-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin-top: 12px; }
+  .pot-head {
+    grid-column: 1 / -1;
+    font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+    margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 10px;
+  }
+  .team-row { display: flex; align-items: center; gap: 8px; background: #0e1730; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+  .team-row .rank { width: 26px; text-align: center; color: var(--muted); font-weight: 700; font-size: 13px; }
+  .team-row .flag { font-size: 20px; width: 26px; text-align: center; }
+  .team-row input { flex: 1; padding: 6px 8px; font-size: 14px; }
+  .team-row .mv { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; font-size: 14px; }
+  .team-row .mv:disabled { opacity: .3; cursor: not-allowed; }
+
+  /* Presentation */
+  #presentation { display: none; }
+  .pres-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .round-banner {
+    flex: 1;
+    background: linear-gradient(90deg, var(--panel2), var(--panel));
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 18px;
+  }
+  .round-banner .r-num { color: var(--gold); font-weight: 800; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .round-banner .r-title { font-size: clamp(20px, 3vw, 30px); font-weight: 800; }
+  .round-banner .r-sub { color: var(--muted); font-size: 14px; }
+  .progress { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .progress b { color: var(--text); font-size: 20px; }
+
+  .stage {
+    margin-top: 18px;
+    min-height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(600px 200px at 50% 0%, rgba(46,193,107,.12), transparent 70%),
+      repeating-linear-gradient(90deg, #0e1a14 0 60px, #102018 60px 120px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stage .prompt { color: var(--muted); font-size: clamp(18px, 3vw, 26px); }
+  .pick-card { animation: pop .5s cubic-bezier(.2,.9,.3,1.4); }
+  .pick-card .flag { font-size: clamp(56px, 12vw, 110px); line-height: 1; }
+  .pick-card .team { font-size: clamp(28px, 6vw, 56px); font-weight: 900; margin-top: 6px; }
+  .pick-card .arrow { color: var(--muted); font-size: 18px; margin-top: 10px; letter-spacing: 2px; text-transform: uppercase; }
+  .pick-card .who { font-size: clamp(22px, 4vw, 40px); font-weight: 800; color: var(--gold); margin-top: 2px; }
+  .pick-card .rankpill { display:inline-block; margin-top: 12px; background: rgba(255,255,255,.08); border:1px solid var(--line); padding: 4px 12px; border-radius: 999px; color: var(--muted); font-size: 13px; }
+  @keyframes pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+  .complete-banner {
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255,210,74,.15), transparent);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+    font-size: clamp(18px, 3vw, 26px);
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  /* Player boards */
+  .boards {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .board {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-height: 120px;
+  }
+  .board.flash { animation: flash 1s ease; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(255,210,74,.6);} 100% { box-shadow: 0 0 0 14px rgba(255,210,74,0);} }
+  .board .name { font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .board .count { color: var(--muted); font-size: 12px; font-weight: 600; }
+  .board ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .board li { font-size: 13px; padding: 3px 0; border-top: 1px dashed var(--line); display: flex; gap: 6px; align-items: center; }
+  .board li:first-child { border-top: none; }
+  .board li .lf { width: 18px; }
+  .board li.new { color: var(--gold); font-weight: 700; }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  footer b { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <div class="brand">⚽ All the Folk</div>
+    <div class="subtitle">World Cup 2026 Sweepstakes Draw</div>
+    <div class="badges">
+      <span class="badge">👥 <b>8</b> players</span>
+      <span class="badge">💷 <b>£10</b> entry</span>
+      <span class="badge">🏆 <b>£80</b> · winner takes all</span>
+      <span class="badge">🌍 <b>48</b> teams · 6 per player</span>
+    </div>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="setup">
+    <div class="card">
+      <h2 class="section">The Folk (enter the 8 names)</h2>
+      <p class="hint">Each player pays £10 and will be drawn one team from each of the six ranking pots. Prize pool: <b style="color:var(--gold)">£80, winner takes all</b> — whoever drew the World Cup winner scoops the lot.</p>
+      <div class="players-grid" id="playersGrid"></div>
+
+      <details class="teams">
+        <summary>Edit teams &amp; rankings (48 teams, pre-loaded in FIFA order)</summary>
+        <p class="hint">Rename any team, or use ▲ / ▼ to reorder. Rank order decides the pots (1–8, 9–16, …, 41–48).</p>
+        <div class="team-list" id="teamList"></div>
+      </details>
+
+      <div class="btn-row">
+        <button class="btn primary lg" id="startBtn">🎲 Run the Draw</button>
+        <button class="btn ghost" id="resetTeamsBtn">Reset teams to default</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRESENTATION ============ -->
+  <section id="presentation">
+    <div class="card">
+      <div class="pres-top">
+        <div class="round-banner">
+          <div class="r-num" id="roundNum">Ready</div>
+          <div class="r-title" id="roundTitle">Press “Reveal Next Pick” to begin</div>
+          <div class="r-sub" id="roundSub">Picks run from the underdogs up to the favourites.</div>
+        </div>
+        <div class="progress">Pick <b id="progNow">0</b> / 48</div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="prompt">🎬 Share your screen and hit <b>Reveal Next Pick</b> to start the All the Folk draw.</div>
+      </div>
+
+      <div class="complete-banner" id="completeBanner" style="display:none;">
+        🏆 That's the lot! Every team drawn. Winner takes all £80 — good luck, All the Folk!
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary lg" id="nextPickBtn" title="Reveal one pick at a time for max suspense">▶ Reveal Next Pick (one-by-one)</button>
+        <button class="btn blue" id="restRoundBtn" title="Reveal all remaining picks in the current seed/round at once">⏩ Reveal Whole Round (all at once)</button>
+        <button class="btn gold" id="revealAllBtn">Reveal Everything</button>
+        <button class="btn ghost" id="exportJpegBtn" disabled>Export JPEG</button>
+        <button class="btn ghost" id="exportPdfBtn" disabled>Export PDF</button>
+        <button class="btn ghost" id="backBtn">← Setup</button>
+        <button class="btn danger" id="redrawBtn">Re-draw</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section">The Folk's teams</h2>
+      <p class="hint">Boards fill up live as each pick is revealed — each team shows its world ranking (#) and seed (S). Go one-by-one for suspense, or reveal a whole seed/round at once.</p>
+      <div class="boards" id="boards"></div>
+    </div>
+  </section>
+
+  <footer>
+    Made for the boys · <b>All the Folk</b> 🍻 · Fair random draw powered by your browser. <span style="opacity:.5">build v5</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Default data ----------
+  var DEFAULT_TEAMS = [
+    {name:"Spain", flag:"🇪🇸"}, {name:"Argentina", flag:"🇦🇷"}, {name:"France", flag:"🇫🇷"},
+    {name:"England", flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"}, {name:"Brazil", flag:"🇧🇷"}, {name:"Portugal", flag:"🇵🇹"},
+    {name:"Netherlands", flag:"🇳🇱"}, {name:"Belgium", flag:"🇧🇪"}, {name:"Germany", flag:"🇩🇪"},
+    {name:"Croatia", flag:"🇭🇷"}, {name:"Morocco", flag:"🇲🇦"}, {name:"Colombia", flag:"🇨🇴"},
+    {name:"United States", flag:"🇺🇸"}, {name:"Mexico", flag:"🇲🇽"}, {name:"Uruguay", flag:"🇺🇾"},
+    {name:"Switzerland", flag:"🇨🇭"}, {name:"Japan", flag:"🇯🇵"}, {name:"Senegal", flag:"🇸🇳"},
+    {name:"Iran", flag:"🇮🇷"}, {name:"South Korea", flag:"🇰🇷"}, {name:"Ecuador", flag:"🇪🇨"},
+    {name:"Austria", flag:"🇦🇹"}, {name:"Türkiye", flag:"🇹🇷"}, {name:"Australia", flag:"🇦🇺"},
+    {name:"Canada", flag:"🇨🇦"}, {name:"Norway", flag:"🇳🇴"}, {name:"Panama", flag:"🇵🇦"},
+    {name:"Egypt", flag:"🇪🇬"}, {name:"Algeria", flag:"🇩🇿"}, {name:"Scotland", flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"},
+    {name:"Paraguay", flag:"🇵🇾"}, {name:"Tunisia", flag:"🇹🇳"}, {name:"Ivory Coast", flag:"🇨🇮"},
+    {name:"Sweden", flag:"🇸🇪"}, {name:"Czech Republic", flag:"🇨🇿"}, {name:"Uzbekistan", flag:"🇺🇿"},
+    {name:"Qatar", flag:"🇶🇦"}, {name:"DR Congo", flag:"🇨🇩"}, {name:"Iraq", flag:"🇮🇶"},
+    {name:"Saudi Arabia", flag:"🇸🇦"}, {name:"South Africa", flag:"🇿🇦"}, {name:"Jordan", flag:"🇯🇴"},
+    {name:"Cape Verde", flag:"🇨🇻"}, {name:"Bosnia & Herzegovina", flag:"🇧🇦"}, {name:"Ghana", flag:"🇬🇭"},
+    {name:"Curaçao", flag:"🇨🇼"}, {name:"Haiti", flag:"🇭🇹"}, {name:"New Zealand", flag:"🇳🇿"}
+  ];
+
+  var DEFAULT_PLAYERS = ["Player 1","Player 2","Player 3","Player 4","Player 5","Player 6","Player 7","Player 8"];
+
+  // Round meta keyed by pot index (0 = ranks 1-8 ... 5 = ranks 41-48)
+  var POT_META = {
+    5: {title:"The Underdogs",   seed:6, note:"the worst seeds"},
+    4: {title:"Dark Horses",     seed:5, note:"fifth seeds"},
+    3: {title:"The Hopefuls",    seed:4, note:"fourth seeds"},
+    2: {title:"The Contenders",  seed:3, note:"third seeds"},
+    1: {title:"The Heavyweights",seed:2, note:"second seeds"},
+    0: {title:"The Favourites",  seed:1, note:"the top seeds"}
+  };
+
+  var STORAGE_KEY = "allthefolk_wc2026_v5";
+
+  // ---------- State ----------
+  var state = {
+    players: DEFAULT_PLAYERS.slice(),
+    teams: clone(DEFAULT_TEAMS),
+    draw: null,        // { picks: [...] } in reveal order (worst -> best)
+    revealIndex: 0     // how many picks revealed
+  };
+
+  // ---------- Random (crypto-backed Fisher-Yates) ----------
+  function randInt(max) {
+    var u = new Uint32Array(1);
+    crypto.getRandomValues(u);
+    return Math.floor((u[0] / 4294967296) * max);
+  }
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  // ---------- Persistence ----------
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s && Array.isArray(s.players) && s.players.length === 8) state.players = s.players;
+      if (s && Array.isArray(s.teams) && s.teams.length === 48) state.teams = s.teams;
+      if (s && s.draw && Array.isArray(s.draw.picks)) state.draw = s.draw;
+      if (s && typeof s.revealIndex === "number") state.revealIndex = s.revealIndex;
+    } catch (e) {}
+  }
+
+  // ---------- Draw computation ----------
+  // Reveal order: pot 5 (41-48) first ... pot 0 (1-8) last.
+  function computeDraw() {
+    var teams = state.teams;
+    var picks = [];
+    var roundNum = 0;
+    for (var p = 5; p >= 0; p--) {
+      roundNum++;
+      var pot = [];
+      for (var k = 0; k < 8; k++) {
+        var idx = p * 8 + k;
+        pot.push({ name: teams[idx].name, flag: teams[idx].flag, rank: idx + 1 });
+      }
+      shuffle(pot); // team order randomised, then assigned to players 0..7
+      for (var i = 0; i < 8; i++) {
+        picks.push({
+          round: roundNum,
+          potIndex: p,
+          rankLo: p * 8 + 1,
+          rankHi: p * 8 + 8,
+          team: pot[i],
+          playerIndex: i
+        });
+      }
+    }
+    state.draw = { picks: picks };
+    state.revealIndex = 0;
+  }
+
+  // ---------- DOM helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  // ---------- Setup rendering ----------
+  function renderPlayers() {
+    var grid = $("playersGrid");
+    grid.innerHTML = "";
+    state.players.forEach(function (name, i) {
+      var f = el("div", "field");
+      var lab = el("label", null, "Player " + (i + 1));
+      var inp = el("input");
+      inp.type = "text";
+      inp.value = name;
+      inp.maxLength = 24;
+      inp.addEventListener("input", function () {
+        state.players[i] = inp.value;
+        save();
+      });
+      f.appendChild(lab);
+      f.appendChild(inp);
+      grid.appendChild(f);
+    });
+  }
+
+  function renderTeams() {
+    var list = $("teamList");
+    list.innerHTML = "";
+    state.teams.forEach(function (team, i) {
+      if (i % 8 === 0) {
+        var lo = i + 1, hi = i + 8, seed = i / 8 + 1;
+        var label = seed === 1 ? " (top seeds)" : (seed === 6 ? " (worst seeds)" : "");
+        list.appendChild(el("div", "pot-head", "Seed " + seed + " · ranks " + lo + "–" + hi + label));
+      }
+      var row = el("div", "team-row");
+      row.appendChild(el("span", "rank", String(i + 1)));
+      row.appendChild(el("span", "flag", team.flag || "🏳️"));
+      var inp = el("input");
+      inp.type = "text";
+      inp.value = team.name;
+      inp.maxLength = 24;
+      inp.addEventListener("input", function () { state.teams[i].name = inp.value; save(); });
+      row.appendChild(inp);
+
+      var up = el("button", "mv", "▲");
+      up.title = "Move up";
+      up.disabled = i === 0;
+      up.addEventListener("click", function () { moveTeam(i, -1); });
+      var dn = el("button", "mv", "▼");
+      dn.title = "Move down";
+      dn.disabled = i === state.teams.length - 1;
+      dn.addEventListener("click", function () { moveTeam(i, 1); });
+      row.appendChild(up);
+      row.appendChild(dn);
+
+      list.appendChild(row);
+    });
+  }
+
+  function moveTeam(i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= state.teams.length) return;
+    var t = state.teams[i];
+    state.teams[i] = state.teams[j];
+    state.teams[j] = t;
+    save();
+    renderTeams();
+  }
+
+  // ---------- Presentation rendering ----------
+  function showSetup() {
+    $("setup").style.display = "block";
+    $("presentation").style.display = "none";
+  }
+  function showPresentation() {
+    $("setup").style.display = "none";
+    $("presentation").style.display = "block";
+    renderPresentation(null);
+  }
+
+  function teamsForPlayer(playerIndex, uptoCount) {
+    var picks = state.draw.picks.slice(0, uptoCount);
+    return picks.filter(function (pk) { return pk.playerIndex === playerIndex; });
+  }
+
+  // lastPick = the pick just revealed (or null for none yet)
+  function renderPresentation(lastPick) {
+    var picks = state.draw.picks;
+    var total = picks.length;
+    var revealed = state.revealIndex;
+
+    $("progNow").textContent = revealed;
+
+    // Round banner reflects the round of the current "head" pick.
+    var headPick = lastPick || (revealed > 0 ? picks[revealed - 1] : picks[0]);
+    var meta = POT_META[headPick.potIndex];
+    $("roundNum").textContent = "Round " + headPick.round + " of 6 · Seed " + meta.seed;
+    if (revealed === 0) {
+      $("roundNum").textContent = "Ready";
+      $("roundTitle").textContent = "Press “Reveal Next Pick” to begin";
+      $("roundSub").textContent = "Picks run from the worst seeds (Seed 6 · ranks 41–48) up to the top seeds (Seed 1 · ranks 1–8).";
+    } else {
+      $("roundTitle").textContent = meta.title;
+      $("roundSub").textContent = "Seed " + meta.seed + " of 6 — " + meta.note + " · ranks " + headPick.rankLo + "–" + headPick.rankHi;
+    }
+
+    // Stage
+    var stage = $("stage");
+    stage.innerHTML = "";
+    if (revealed === 0) {
+      stage.appendChild(el("div", "prompt",
+        "🎬 Share your screen and hit <b>Reveal Next Pick</b> to start the All the Folk draw."));
+    } else {
+      var pk = lastPick || picks[revealed - 1];
+      var card = el("div", "pick-card");
+      card.appendChild(el("div", "flag", pk.team.flag || "🏳️"));
+      card.appendChild(el("div", "team", esc(pk.team.name)));
+      card.appendChild(el("div", "arrow", "drawn for"));
+      card.appendChild(el("div", "who", esc(state.players[pk.playerIndex] || ("Player " + (pk.playerIndex + 1)))));
+      card.appendChild(el("div", "rankpill", "World ranking #" + pk.team.rank + " · Seed " + meta.seed + " (" + meta.note + ")"));
+      stage.appendChild(card);
+    }
+
+    $("completeBanner").style.display = (revealed >= total) ? "" : "none";
+    $("nextPickBtn").disabled = revealed >= total;
+    $("restRoundBtn").disabled = revealed >= total;
+    $("revealAllBtn").disabled = revealed >= total;
+    $("exportJpegBtn").disabled = revealed < total;
+    $("exportPdfBtn").disabled = revealed < total;
+
+    renderBoards(lastPick);
+  }
+
+  function renderBoards(lastPick) {
+    var boards = $("boards");
+    boards.innerHTML = "";
+    state.players.forEach(function (name, pi) {
+      var won = teamsForPlayer(pi, state.revealIndex);
+      var b = el("div", "board");
+      if (lastPick && lastPick.playerIndex === pi) b.classList.add("flash");
+      var head = el("div", "name");
+      head.appendChild(el("span", null, esc(name || ("Player " + (pi + 1)))));
+      head.appendChild(el("span", "count", won.length + "/6"));
+      b.appendChild(head);
+      var ul = el("ul");
+      won.forEach(function (pk) {
+        var li = el("li");
+        if (lastPick && lastPick.playerIndex === pi && lastPick.team.rank === pk.team.rank) {
+          li.classList.add("new");
+        }
+        li.appendChild(el("span", "lf", pk.team.flag || "🏳️"));
+        li.appendChild(el("span", null, esc(pk.team.name) +
+          ' <span style="color:var(--muted)">#' + pk.team.rank + " · S" + POT_META[pk.potIndex].seed + "</span>"));
+        ul.appendChild(li);
+      });
+      b.appendChild(ul);
+      boards.appendChild(b);
+    });
+  }
+
+  function finalAssignments() {
+    if (!state.draw || !Array.isArray(state.draw.picks)) return [];
+    return state.players.map(function (name, pi) {
+      var picks = state.draw.picks.filter(function (pk) {
+        return pk.playerIndex === pi;
+      }).slice().sort(function (a, b) {
+        return a.team.rank - b.team.rank;
+      });
+      return {
+        name: name || ("Player " + (pi + 1)),
+        picks: picks
+      };
+    });
+  }
+
+  function teamLine(pk) {
+    return "S" + POT_META[pk.potIndex].seed + " · #" + pk.team.rank + " · " + pk.team.name;
+  }
+
+  function exportJpeg() {
+    if (!state.draw || state.revealIndex < state.draw.picks.length) return;
+
+    var assignments = finalAssignments();
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+    var width = 1600;
+    var headerH = 220;
+    var pad = 70;
+    var gap = 34;
+    var cardW = (width - pad * 2 - gap) / 2;
+    var cardH = 250;
+    var rowGap = 28;
+    var height = headerH + 4 * cardH + 3 * rowGap + 90;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.fillStyle = "#0b1020";
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = "#ffd24a";
+    ctx.font = "800 58px Segoe UI, Arial, sans-serif";
+    ctx.fillText("All the Folk", pad, 86);
+    ctx.fillStyle = "#eaf0ff";
+    ctx.font = "700 34px Segoe UI, Arial, sans-serif";
+    ctx.fillText("World Cup 2026 Sweepstakes Results", pad, 132);
+    ctx.fillStyle = "#9fb0d6";
+    ctx.font = "24px Segoe UI, Arial, sans-serif";
+    ctx.fillText("8 players · £10 entry · £80 winner takes all · one team from every seed", pad, 172);
+
+    assignments.forEach(function (player, i) {
+      var col = i % 2;
+      var row = Math.floor(i / 2);
+      var x = pad + col * (cardW + gap);
+      var y = headerH + row * (cardH + rowGap);
+
+      ctx.fillStyle = "#16203d";
+      ctx.fillRect(x, y, cardW, cardH);
+      ctx.strokeStyle = "#2a3a63";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, cardW, cardH);
+
+      ctx.fillStyle = "#ffd24a";
+      ctx.font = "800 30px Segoe UI, Arial, sans-serif";
+      ctx.fillText(player.name, x + 24, y + 46);
+
+      ctx.fillStyle = "#eaf0ff";
+      ctx.font = "22px Segoe UI, Arial, sans-serif";
+      player.picks.forEach(function (pk, j) {
+        var line = (pk.team.flag || "") + " " + teamLine(pk);
+        ctx.fillText(line, x + 24, y + 86 + j * 26);
+      });
+    });
+
+    ctx.fillStyle = "#9fb0d6";
+    ctx.font = "20px Segoe UI, Arial, sans-serif";
+    ctx.fillText("Generated by the All the Folk sweepstakes draw", pad, height - 34);
+
+    var link = document.createElement("a");
+    link.download = "all-the-folk-world-cup-sweepstakes.jpg";
+    link.href = canvas.toDataURL("image/jpeg", 0.94);
+    link.click();
+  }
+
+  function exportPdf() {
+    if (!state.draw || state.revealIndex < state.draw.picks.length) return;
+
+    var assignments = finalAssignments();
+    var cards = assignments.map(function (player) {
+      var items = player.picks.map(function (pk) {
+        return "<li><span>" + esc(pk.team.flag || "") + "</span><strong>" + esc(pk.team.name) +
+          "</strong><em>World ranking #" + pk.team.rank + " · Seed " + POT_META[pk.potIndex].seed + "</em></li>";
+      }).join("");
+      return "<section class=\"card\"><h2>" + esc(player.name) + "</h2><ul>" + items + "</ul></section>";
+    }).join("");
+
+    var html = "<!doctype html><html><head><meta charset=\"utf-8\"><title>All the Folk Sweepstakes Results</title>" +
+      "<style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#111;margin:0}" +
+      "header{border-bottom:3px solid #111;margin-bottom:18px;padding-bottom:12px}" +
+      "h1{font-size:30px;margin:0 0 6px}p{margin:0;color:#555}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}" +
+      ".card{border:1px solid #bbb;border-radius:10px;padding:12px;break-inside:avoid}.card h2{font-size:18px;margin:0 0 8px}" +
+      "ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;align-items:baseline;border-top:1px solid #eee;padding:6px 0}" +
+      "li:first-child{border-top:0}strong{min-width:150px}em{font-style:normal;color:#666;font-size:12px}" +
+      "</style></head><body><header><h1>All the Folk · World Cup 2026 Sweepstakes</h1>" +
+      "<p>£10 entry · £80 winner takes all · final team allocation</p></header><main class=\"grid\">" +
+      cards + "</main><script>setTimeout(function(){window.print()},300)<\\/script></body></html>";
+
+    var popup = window.open("", "_blank");
+    if (!popup) {
+      fatal("Popup blocked. Allow popups for this page, then click Export PDF again.");
+      return;
+    }
+    popup.document.open();
+    popup.document.write(html);
+    popup.document.close();
+  }
+
+  // ---------- Reveal actions ----------
+  function revealNext() {
+    if (!state.draw) return;
+    if (state.revealIndex >= state.draw.picks.length) return;
+    var pk = state.draw.picks[state.revealIndex];
+    state.revealIndex++;
+    save();
+    renderPresentation(pk);
+  }
+  function revealRestOfRound() {
+    if (!state.draw) return;
+    var picks = state.draw.picks;
+    if (state.revealIndex >= picks.length) return;
+    var curRound = picks[state.revealIndex].round;
+    var last = null;
+    while (state.revealIndex < picks.length && picks[state.revealIndex].round === curRound) {
+      last = picks[state.revealIndex];
+      state.revealIndex++;
+    }
+    save();
+    renderPresentation(last);
+  }
+  function revealAll() {
+    if (!state.draw) return;
+    var picks = state.draw.picks;
+    var last = picks[picks.length - 1];
+    state.revealIndex = picks.length;
+    save();
+    renderPresentation(last);
+  }
+
+  // ---------- Wire up ----------
+  function init() {
+    load();
+    renderPlayers();
+    renderTeams();
+
+    $("startBtn").addEventListener("click", function () {
+      computeDraw();
+      save();
+      showPresentation();
+    });
+
+    $("resetTeamsBtn").addEventListener("click", function () {
+      if (!confirm("Reset all 48 teams and rankings to the default list?")) return;
+      state.teams = clone(DEFAULT_TEAMS);
+      save();
+      renderTeams();
+    });
+
+    $("nextPickBtn").addEventListener("click", revealNext);
+    $("restRoundBtn").addEventListener("click", revealRestOfRound);
+    $("revealAllBtn").addEventListener("click", revealAll);
+    $("exportJpegBtn").addEventListener("click", exportJpeg);
+    $("exportPdfBtn").addEventListener("click", exportPdf);
+
+    $("backBtn").addEventListener("click", function () { showSetup(); });
+
+    $("redrawBtn").addEventListener("click", function () {
+      if (!confirm("Re-draw? This replaces the current draw with a brand new random one.")) return;
+      computeDraw();
+      save();
+      renderPresentation(null);
+    });
+
+    // Resume into presentation if a valid draw already exists; otherwise show setup.
+    var hasDraw = state.draw && Array.isArray(state.draw.picks) && state.draw.picks.length === 48;
+    if (hasDraw) {
+      try {
+        showPresentation();
+      } catch (e) {
+        // Saved draw is unusable (e.g. from an older version) — discard and start fresh.
+        state.draw = null;
+        state.revealIndex = 0;
+        save();
+        showSetup();
+      }
+    } else {
+      showSetup();
+    }
+  }
+
+  function fatal(msg) {
+    var b = document.getElementById("fatalBanner");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "fatalBanner";
+      b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#3a0d12;color:#ffd24a;" +
+        "font:14px/1.5 system-ui,sans-serif;padding:12px 16px;text-align:center;border-bottom:2px solid #ff5d6c";
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+    b.innerHTML = "⚠️ " + msg +
+      ' &nbsp;<button onclick="try{localStorage.clear()}catch(e){}location.reload()" ' +
+      'style="background:#ffd24a;color:#08111f;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer">' +
+      "Reset &amp; reload</button>";
+  }
+
+  function boot() {
+    try {
+      init();
+    } catch (err) {
+      fatal("Something went wrong starting the draw: " + String(err && err.message || err));
+      // eslint-disable-next-line no-console
+      console.error("All the Folk init error:", err);
+    }
+  }
+
+  window.addEventListener("error", function (e) {
+    fatal("Script error: " + (e && e.message ? e.message : "unknown") + " — try Reset & reload.");
+  });
+
+  // Run now if the DOM is already parsed, otherwise wait for it.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
